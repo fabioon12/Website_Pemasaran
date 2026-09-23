@@ -201,17 +201,31 @@
                             </div>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label-custom">Pekerjaan</label>
-                            <select name="pekerjaan" class="form-select border-0 bg-light @error('pekerjaan') is-invalid @enderror" required>
-                                <option value="" selected disabled>Pilih Status...</option>
-                                <option value="Mahasiswa" {{ old('pekerjaan') == 'Mahasiswa' ? 'selected' : '' }}>Mahasiswa</option>
-                                <option value="Dosen" {{ old('pekerjaan') == 'Dosen' ? 'selected' : '' }}>Dosen</option>
-                                <option value="Karyawan" {{ old('pekerjaan') == 'Karyawan' ? 'selected' : '' }}>Karyawan</option>
-                                <option value="Wiraswasta" {{ old('pekerjaan') == 'Wiraswasta' ? 'selected' : '' }}>Wiraswasta</option>
-                                <option value="Lainnya" {{ old('pekerjaan') == 'Lainnya' ? 'selected' : '' }}>Lainnya</option>
-                            </select>
-                            @error('pekerjaan') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <div class="row">
+                            <!-- Pilihan Role Baru -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label-custom">Daftar Sebagai (Role)</label>
+                                <select name="role" id="roleSelect" class="form-select border-0 bg-light @error('role') is-invalid @enderror" required>
+                                    <option value="" selected disabled>Pilih Role...</option>
+                                    <option value="MAHASISWA" {{ old('role') == 'MAHASISWA' ? 'selected' : '' }}>Mahasiswa</option>
+                                    <option value="CUSTOMER" {{ old('role') == 'CUSTOMER' ? 'selected' : '' }}>Customer (Umum)</option>
+                                </select>
+                                @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+
+                            <!-- Pilihan Pekerjaan Dinamis -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label-custom">Pekerjaan</label>
+                                <select name="pekerjaan" id="pekerjaanSelect" class="form-select border-0 bg-light @error('pekerjaan') is-invalid @enderror" required>
+                                    <option value="" selected disabled>Pilih Status...</option>
+                                    <option value="Mahasiswa" {{ old('pekerjaan') == 'Mahasiswa' ? 'selected' : '' }}>Mahasiswa</option>
+                                    <option value="Dosen" {{ old('pekerjaan') == 'Dosen' ? 'selected' : '' }}>Dosen</option>
+                                    <option value="Karyawan" {{ old('pekerjaan') == 'Karyawan' ? 'selected' : '' }}>Karyawan</option>
+                                    <option value="Wiraswasta" {{ old('pekerjaan') == 'Wiraswasta' ? 'selected' : '' }}>Wiraswasta</option>
+                                    <option value="Lainnya" {{ old('pekerjaan') == 'Lainnya' ? 'selected' : '' }}>Lainnya</option>
+                                </select>
+                                @error('pekerjaan') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
                         </div>
 
                         <div class="row">
@@ -271,6 +285,36 @@
                 icon.classList.replace('bi-eye', 'bi-eye-slash');
             }
         }
+
+        const roleSelect = document.getElementById('roleSelect');
+        const pekerjaanSelect = document.getElementById('pekerjaanSelect');
+
+        function handleRoleChange() {
+            const role = roleSelect.value;
+            const options = pekerjaanSelect.options;
+
+            if (role === 'MAHASISWA') {
+                pekerjaanSelect.value = 'Mahasiswa';
+                for (let i = 0; i < options.length; i++) {
+                    options[i].hidden = (options[i].value !== 'Mahasiswa');
+                }
+            } else if (role === 'CUSTOMER') {
+                for (let i = 0; i < options.length; i++) {
+                    if (options[i].value === 'Mahasiswa') {
+                        options[i].hidden = true;
+                    } else {
+                        options[i].hidden = false;
+                    }
+                }
+                if (pekerjaanSelect.value === 'Mahasiswa') {
+                    pekerjaanSelect.value = '';
+                }
+            }
+        }
+
+        roleSelect.addEventListener('change', handleRoleChange);
+
+        document.addEventListener('DOMContentLoaded', handleRoleChange);
     </script>
 </body>
 </html>

@@ -69,17 +69,18 @@
         
         <div class="d-flex align-items-center gap-4">
             <a class="navbar-brand fw-bold d-flex align-items-center me-0" href="{{ route('customer.home.index') }}">
-                <i class="bi bi-heart me-2"></i> Archive & Rent
+                <i class="bi bi-heart me-2"></i> CIRCLO
             </a>
 
             <div class="d-none d-md-flex align-items-center gap-3 ps-3 border-start">
                 <a href="{{ route('customer.home.index') }}" 
-                   class="nav-link-custom {{ Route::is('customer.home.index') ? 'active' : '' }}">HOME</a>
+                class="nav-link-custom {{ Route::is('customer.home.*') ? 'active' : '' }}">HOME</a>
                 
                 <a href="{{ route('customer.catalog.index') }}" 
-                   class="nav-link-custom {{ Route::is('customer.catalog.*') ? 'active' : '' }}">CATALOG</a>
+                class="nav-link-custom {{ Route::is('customer.catalog.*') ? 'active' : '' }}">CATALOG</a>
+
                 <a href="{{ route('customer.materi.index') }}" 
-                   class="nav-link-custom {{ Route::is('customer.materi.*') ? 'active' : '' }}">RUANG BELAJAR</a>
+                class="nav-link-custom {{ Route::is('customer.materi.*') ? 'active' : '' }}">RUANG BELAJAR</a>
             </div>
         </div>
         
@@ -128,4 +129,5 @@
             @endguest
         </div>
     </div>
+
 </nav>

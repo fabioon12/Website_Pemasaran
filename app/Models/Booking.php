@@ -21,6 +21,7 @@ class Booking extends Model
         'venue',    
         'payment_proof',   
         'payment_status',  
+        'voucher_code'
     ];
 
     protected $casts = [

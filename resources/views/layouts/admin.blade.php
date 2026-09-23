@@ -116,7 +116,7 @@
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header d-flex align-items-center justify-content-between">
             <a class="navbar-brand fw-bold fs-4 text-uppercase" href="#" style="color: var(--accent-color); letter-spacing: 2px;">
-                <i class="bi bi-heart-fill"></i> Archive
+                <i class="bi bi-heart-fill"></i> CIRCLO
             </a>
             <button class="btn d-lg-none border-0 text-muted" onclick="toggleSidebar()">
                 <i class="bi bi-x-lg"></i>
@@ -129,12 +129,48 @@
                 <i class="bi bi-grid-1x2"></i> Dashboard
             </a>
 
-            <a href="{{ route('admin.produk.index') }}" 
-            class="nav-link {{ request()->routeIs('admin.produk.*') ? 'active' : '' }}">
-                <i class="bi bi-box-seam"></i> Products
-            </a>
-            
+            <div class="nav-item">
+                <a href="#productsSubmenu" 
+                class="nav-link d-flex align-items-center justify-content-between {{ request()->routeIs('admin.produk.*', 'admin.mahasiswa-produk.*') ? 'active' : 'collapsed' }}" 
+                data-bs-toggle="collapse" 
+                role="button" 
+                aria-expanded="{{ request()->routeIs('admin.produk.*', 'admin.mahasiswa-produk.*') ? 'true' : 'false' }}" 
+                aria-controls="productsSubmenu">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-box-seam"></i> 
+                        <span>Products</span>
+                    </div>
+                    <i class="bi bi-chevron-down small chevron-icon"></i>
+                </a>
 
+                {{-- Isi Submenu Dropdown --}}
+                <div class="collapse {{ request()->routeIs('admin.produk.*', 'admin.mahasiswa-produk.*') ? 'show' : '' }}" id="productsSubmenu">
+                    <div class="d-flex flex-column ms-3 ps-2 border-start border-2 my-1 gap-1">
+                        {{-- 1. Produk Admin / Inventory --}}
+                        <a href="{{ route('admin.produk.index') }}" 
+                        class="nav-link py-2 small {{ request()->routeIs('admin.produk.*') ? 'active fw-bold' : '' }}">
+                            <i class="bi bi-archive"></i> Admin Products
+                        </a>
+
+                        {{-- 2. Produk Mahasiswa --}}
+                        <a href="{{ route('admin.mahasiswa-produk.index') }}" 
+                        class="nav-link py-2 small {{ request()->routeIs('admin.mahasiswa-produk.index') ? 'active fw-bold' : '' }}">
+                            <i class="bi bi-mortarboard"></i> Produk Mahasiswa
+                        </a>
+
+                        {{-- 3. Review Produk Mahasiswa --}}
+                        <a href="{{ route('admin.mahasiswa-produk.review') }}" 
+                        class="nav-link py-2 small d-flex align-items-center justify-content-between {{ request()->routeIs('admin.mahasiswa-produk.review') ? 'active fw-bold' : '' }}">
+                            <div>
+                                <i class="bi bi-check2-square"></i> Review Produk
+                            </div>
+                            @if(isset($pendingCount) && $pendingCount > 0)
+                                <span class="badge bg-warning text-dark rounded-pill" style="font-size: 0.65rem;">{{ $pendingCount }}</span>
+                            @endif
+                        </a>
+                    </div>
+                </div>
+            </div>
             <a href="{{ route('admin.booking.index') }}" class="nav-link {{ request()->routeIs('admin.booking.*') ? 'active' : '' }}">
                 <i class="bi bi-calendar-event"></i> Bookings
             </a>

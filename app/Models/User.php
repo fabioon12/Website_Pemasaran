@@ -24,6 +24,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'role',
         'password',
         'avatar',
         'whatsapp',   
@@ -64,17 +65,15 @@ class User extends Authenticatable
      */
     public function progressMateri($ruangMateriId)
     {
-        // 1. Hitung total bab yang ada di materi ini
+
         $totalBab = \App\Models\SubMateri::where('ruang_materi_id', $ruangMateriId)->count();
         
         if ($totalBab == 0) return 0;
 
-        // 2. Hitung berapa bab yang sudah diselesaikan oleh user ini di materi tersebut
         $babSelesai = $this->subMaterisSelesai()
                         ->where('ruang_materi_id', $ruangMateriId)
                         ->count();
 
-        // 3. Kembalikan hasil dalam persen
         return round(($babSelesai / $totalBab) * 100);
     }
 }

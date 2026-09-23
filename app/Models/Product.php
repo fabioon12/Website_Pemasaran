@@ -11,14 +11,14 @@ class Product extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'author', 'description', 'year_made', 'color', 
+        'user_id','name', 'author', 'description', 'year_made', 'color', 
         'occasion', 'size_label', 'measure_bust', 'measure_waist', 
         'measure_hip', 'measure_length', 'price', 'materials', 
-        'stock', 'is_published', 'images', 'wear_count'
+        'stock', 'is_published', 'images', 'wear_count', 'completeness', 'status'
     ];
 
-    // Mengonversi otomatis format JSON di DB menjadi Array PHP
     protected $casts = [
+        'user_id' => 'integer',
         'images' => 'array',
         'is_published' => 'boolean',
         'wear_count' => 'integer',
@@ -28,5 +28,9 @@ class Product extends Model
     public function bookings()
     {
         return $this->hasMany(Booking::class);
+    }
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 }

@@ -8,7 +8,7 @@
     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-5 animate__animated animate__fadeIn">
         <div>
             <h2 class="fw-bold mb-1" style="letter-spacing: -1px;">Inventory Archive</h2>
-            <p class="text-muted small mb-0">Manage your product collection and rental availability.</p>
+            <p class="text-muted small mb-0">Manage your admin product collection and rental availability.</p>
         </div>
         <div class="d-flex gap-2">
             <form action="{{ route('admin.produk.index') }}" method="GET" class="input-group shadow-sm rounded-pill bg-white overflow-hidden border">
@@ -37,7 +37,7 @@
                         <i class="bi bi-box-seam-fill fs-5"></i>
                     </div>
                     <div>
-                        <p class="text-muted small mb-0">Total Products</p>
+                        <p class="text-muted small mb-0">Total Admin Products</p>
                         <h4 class="fw-bold mb-0">{{ $products->total() }} Items</h4>
                     </div>
                 </div>
@@ -51,8 +51,8 @@
                     </div>
                     <div>
                         <p class="text-muted small mb-0">Live on Catalog</p>
-                        {{-- Catatan: counts ini biasanya dikirim dari Controller untuk hasil yang akurat secara global --}}
-                        <h4 class="fw-bold mb-0">{{ $products->where('is_published', true)->count() }} Items</h4>
+                        {{-- Menggunakan variabel totalPublished dari Controller --}}
+                        <h4 class="fw-bold mb-0">{{ $totalPublished }} Items</h4>
                     </div>
                 </div>
             </div>
@@ -65,7 +65,8 @@
                     </div>
                     <div>
                         <p class="text-muted small mb-0">Drafted (Hidden)</p>
-                        <h4 class="fw-bold mb-0">{{ $products->where('is_published', false)->count() }} Items</h4>
+                        {{-- Menggunakan variabel totalDraft dari Controller --}}
+                        <h4 class="fw-bold mb-0">{{ $totalDraft }} Items</h4>
                     </div>
                 </div>
             </div>
@@ -77,7 +78,13 @@
         <div class="card-body p-0">
             <div class="p-4 d-flex justify-content-between align-items-center border-bottom">
                 <h5 class="fw-bold mb-0">Product List</h5>
-                <p class="text-muted small mb-0">Showing {{ $products->firstItem() }} to {{ $products->lastItem() }} of {{ $products->total() }} items</p>
+                <p class="text-muted small mb-0">
+                    @if($products->total() > 0)
+                        Showing {{ $products->firstItem() }} to {{ $products->lastItem() }} of {{ $products->total() }} items
+                    @else
+                        No items found
+                    @endif
+                </p>
             </div>
             
             <div class="table-responsive">
@@ -106,7 +113,7 @@
                                             ? asset('storage/' . $images[0]) 
                                             : 'https://ui-avatars.com/api/?name='.urlencode($p->name).'&background=000&color=fff';
                                     @endphp
-                                    <div class="rounded-4 bg-light shadow-sm" style="width: 50px; height: 50px; background: url('{{ $imagePath }}') center/cover;"></div>
+                                    <div class="rounded-4 bg-light shadow-sm flex-shrink-0" style="width: 50px; height: 50px; background: url('{{ $imagePath }}') center/cover;"></div>
                                     <div>
                                         <div class="fw-bold mb-1" style="font-size: 0.9rem;">{{ $p->name }}</div>
                                         @if($p->is_published)
@@ -118,7 +125,7 @@
                                 </div>
                             </td>
                             <td class="text-center py-4">
-                                <span class="text-muted small">{{ Str::limit($p->description, 25) }}</span>
+                                <span class="text-muted small">{{ Str::limit($p->description ?? '-', 25) }}</span>
                             </td>
                             <td class="text-center py-4">
                                 <div class="fw-bold small">Rp {{ number_format($p->price, 0, ',', '.') }}</div>
@@ -133,7 +140,7 @@
                             </td>
                             <td class="pe-4 py-4 text-end">
                                 <div class="d-flex justify-content-end gap-2">
-                                    <a href="{{ route('admin.produk.edit', $p->id) }}" class="btn btn-white border btn-sm rounded-pill shadow-sm hover-up">
+                                    <a href="{{ route('admin.produk.edit', $p->id) }}" class="btn btn-white border btn-sm rounded-circle shadow-sm hover-up">
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                     <form action="{{ route('admin.produk.destroy', $p->id) }}" method="POST" onsubmit="return confirm('Delete permanently?')">
@@ -147,7 +154,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="text-center py-5 text-muted">No products found.</td>
+                            <td colspan="6" class="text-center py-5 text-muted">No products found for Admin.</td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -157,7 +164,7 @@
             {{-- Pagination Footer --}}
             <div class="d-flex justify-content-center py-4 border-top">
                 <div class="admin-pagination">
-                    {{ $products->appends(request()->query())->links('pagination::bootstrap-5') }}
+                    {{ $products->links('pagination::bootstrap-5') }}
                 </div>
             </div>
         </div>
@@ -197,7 +204,7 @@
 function exportToExcel() {
     var table = document.getElementById("productTable");
     var wb = XLSX.utils.table_to_book(table, { sheet: "Inventory List" });
-    var filename = "Inventory_Archive_" + new Date().toLocaleDateString().replace(/\//g, '-') + ".xlsx";
+    var filename = "Admin_Inventory_Archive_" + new Date().toLocaleDateString().replace(/\//g, '-') + ".xlsx";
     XLSX.writeFile(wb, filename);
 }
 </script>

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\RuangMateri;
 use App\Models\SubMateri;
 use App\Models\Quiz;
+use Illuminate\Support\Facades\DB;
 
 class SubmateriController extends Controller
 {
@@ -36,6 +37,7 @@ public function index($materi_id)
             'thumbnail' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
             'file_pdf' => 'nullable|mimes:pdf|max:10000',
             'video_url' => 'nullable|url',
+            'q_text.*'   => 'nullable|string',
         ]);
 
         // 2. Simpan Data Sub-Materi Utama
@@ -113,11 +115,10 @@ public function index($materi_id)
             'thumbnail' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
             'file_pdf' => 'nullable|mimes:pdf|max:10000',
             'video_url' => 'nullable|url',
+            'q_text.*'   => 'nullable|string',
         ]);
 
         $subMateri = SubMateri::findOrFail($id);
-
-        // 2. Update Data Dasar
         $subMateri->judul = $request->judul;
         $subMateri->durasi = $request->durasi;
         $subMateri->urutan = $request->urutan;
@@ -193,5 +194,19 @@ public function index($materi_id)
 
         return redirect()->route('admin.submateri.index', $materi_id)
                      ->with('success', 'Sub-Materi dan seluruh kuis terkait berhasil dihapus.');
+    }
+    public function uploadTrixImage(Request $request)
+    {
+        if ($request->hasFile('image')) {
+            // Simpan gambar ke folder 'public/konten'
+            $path = $request->file('image')->store('konten-materi', 'public');
+            
+            // Kembalikan URL lengkap gambar tersebut
+            return response()->json([
+                'url' => asset('storage/' . $path)
+            ]);
+        }
+
+        return response()->json(['error' => 'Upload failed'], 400);
     }
 }

@@ -103,6 +103,73 @@
         text-transform: uppercase;
         transition: 0.3s;
     }
+    /* --- Sponsorship Section --- */
+    .sponsorship-section {
+        background-color: #fbfbfb; /* Warna krem sangat muda */
+        background-image: radial-gradient(#eadfd2 0.5px, transparent 0.5px); /* Efek bintik halus jika ingin */
+        background-size: 20px 20px;
+    }
+
+    .calling-text {
+        font-size: 0.8rem;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: #666;
+        font-weight: 500;
+    }
+
+    .sponsorship-title {
+        font-family: 'Playfair Display', serif; /* Pastikan font ini tersedia atau gunakan font standar serif */
+        font-size: clamp(1.5rem, 4vw, 2.5rem);
+        color: #222;
+        margin-bottom: 1.5rem;
+    }
+
+    .sponsorship-title em {
+        font-style: italic;
+        color: #b38e5d; /* Warna emas/coklat soft */
+        font-family: 'Playfair Display', serif;
+    }
+
+    .sponsorship-description {
+        max-width: 750px;
+        margin: 0 auto;
+        color: #555;
+        line-height: 1.8;
+        font-size: 1.05rem;
+    }
+
+    .target-list {
+        font-weight: 600;
+        color: #333;
+        margin-top: 1.5rem;
+        font-size: 0.95rem;
+    }
+
+    .btn-sponsorship {
+        background: #1a1a1a;
+        color: white;
+        padding: 18px 45px;
+        border-radius: 12px; /* Sesuai gambar yang agak rounded */
+        font-size: 1.1rem;
+        font-weight: 500;
+        transition: 0.3s;
+        border: none;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .btn-sponsorship:hover {
+        background: #333;
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 15px 25px rgba(0,0,0,0.15);
+    }
+
+    .sponsorship-footer {
+        font-size: 0.85rem;
+        color: #888;
+        letter-spacing: 1px;
+    }
 </style>
 @endsection
 
@@ -174,6 +241,47 @@
         <p class="text-muted mb-4" data-aos="fade-up">Browse our curated collection of fashion works available for rent</p>
         <div data-aos="zoom-in">
             <a href="{{ url('/catalog') }}" class="btn-dark-custom text-decoration-none">View Catalogue</a>
+        </div>
+    </div>
+</section>
+{{-- SPONSORSHIP SECTION --}}
+<section class="sponsorship-section py-5">
+    <div class="container text-center py-5">
+        <div class="mb-2" data-aos="fade-up">
+            <span class="calling-text">CALLING FOR EVENT & TALENT</span>
+        </div>
+        
+        <h2 class="sponsorship-title" data-aos="fade-up" data-aos-delay="100">
+            Butuh outfit yang <em>standout</em> untuk acaramu?
+        </h2>
+
+        <div class="sponsorship-description mb-4" data-aos="fade-up" data-aos-delay="200">
+            <p>
+                Kami menyediakan sponsorship busana dari karya mahasiswa untuk mendukung penampilan terbaikmu di panggung.
+                Dapatkan peminjaman busana eksklusif dengan sistem kolaborasi (exposure & feedback).
+            </p>
+        </div>
+
+        <div class="target-list mb-5" data-aos="fade-up" data-aos-delay="300">
+            <p>
+                <strong>Untuk:</strong> Miss / Putra Putri &bull; Duta &bull; MC &bull; Beauty Event &bull; Lomba &bull; dll
+            </p>
+        </div>
+
+        <div class="mb-4" data-aos="zoom-in" data-aos-delay="400">
+            @php
+                $whatsappNumber = "+6281231238267"; 
+                $message = urlencode("Halo! Saya tertarik untuk mengajukan sponsorship busana untuk event saya. Boleh minta info lebih lanjut?");
+            @endphp
+            <a href="https://wa.me/{{ $whatsappNumber }}?text={{ $message }}" 
+                target="_blank" 
+                class="btn btn-sponsorship px-5 py-3 d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-whatsapp"></i> Ajukan Sponsorship
+            </a>
+        </div>
+
+        <div class="sponsorship-footer" data-aos="fade-up" data-aos-delay="500">
+            <span>Respon cepat &bull; Sistem kolaborasi &bull; Terbatas</span>
         </div>
     </div>
 </section>

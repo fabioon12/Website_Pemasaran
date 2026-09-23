@@ -97,9 +97,13 @@
                             <label class="form-label fw-bold small text-uppercase text-muted">Color</label>
                             <input type="text" name="color" class="form-control border-0 bg-light p-3 rounded-3" placeholder="Black" value="{{ old('color') }}">
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-6">
                             <label class="form-label fw-bold small text-uppercase text-muted">Occasion</label>
                             <input type="text" name="occasion" class="form-control border-0 bg-light p-3 rounded-3" placeholder="Evening / Gala" value="{{ old('occasion') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Kelengkapan Karya</label>
+                            <input type="text" name="completeness" class="form-control border-0 bg-light p-3 rounded-3" placeholder="Contoh: Dress, Belt, & Headpiece"value="{{ old('completeness') }}">
                         </div>
                     </div>
                 </div>

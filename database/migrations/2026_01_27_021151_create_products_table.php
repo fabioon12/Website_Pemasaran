@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('products', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->nullable()->constrained('users')->onDelete('cascade');
             $table->string('name');
             $table->string('author')->nullable();
             $table->text('description')->nullable();
@@ -29,6 +30,7 @@ return new class extends Migration
             $table->integer('stock')->default(1);
             $table->integer('wear_count')->default(0);
             $table->boolean('is_published')->default(true);
+            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
             $table->json('images')->nullable();
             
             $table->timestamps();

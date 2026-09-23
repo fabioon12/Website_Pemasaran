@@ -273,7 +273,15 @@
                             <p class="small fw-bold mt-2 mb-0">PICKUP CODE</p>
                             <h5 class="fw-800">#B-{{ str_pad($booking->id, 4, '0', STR_PAD_LEFT) }}</h5>
                         </div>
-                        <p class="small text-muted text-center">Show this code at the gallery to collect your item.</p>
+                        <div class="text-center">
+                        <a href="https://wa.me/628xxxxxxxxxx?text=Halo%20Admin,%20saya%20ingin%20konfirmasi%20pengambilan%20item%20dengan%20kode%20booking%20%23B-{{ str_pad($booking->id, 4, '0', STR_PAD_LEFT) }}" 
+                        target="_blank" 
+                        class="btn btn-outline-success btn-sm rounded-0 fw-bold w-100 py-2 text-uppercase" 
+                        style="font-size: 0.75rem;">
+                            <i class="bi bi-whatsapp me-2"></i> Contact Admin via WhatsApp
+                        </a>
+                        <p class="small text-muted mt-2" style="font-size: 0.7rem;">Show your this code when you pick the item</p>
+                    </div>
                     @endif
                 @endif
                 

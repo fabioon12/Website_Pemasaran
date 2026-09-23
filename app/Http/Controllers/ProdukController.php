@@ -8,31 +8,39 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class ProdukController extends Controller
 {
     public function index(Request $request)
     {
-      $query = Product::query();
+        // 1. Verifikasi hanya mengambil produk milik user yang sedang login
+        $query = Product::where('user_id', auth()->id());
 
+        // 2. Filter Search
         if ($request->filled('search')) {
             $search = $request->search;
             
             $query->where(function($q) use ($search) {
-                // Mencari berdasarkan ID (exact match)
                 if (is_numeric($search)) {
                     $q->where('id', $search);
                 }
                 
-                // Atau mencari berdasarkan Nama (partial match)
                 $q->orWhere('name', 'like', '%' . $search . '%');
             });
         }
 
+        // 3. Ambil data urut dari yang terbaru
         $products = $query->latest()->paginate(10)->withQueryString();
 
-        $totalPublished = Product::where('is_published', true)->count();
-        $totalDraft = Product::where('is_published', false)->count();
+        // 4. Hitung statistik khusus milik user yang sedang login saja
+        $totalPublished = Product::where('user_id', auth()->id())
+                                ->where('is_published', true)
+                                ->count();
+
+        $totalDraft = Product::where('user_id', auth()->id())
+                             ->where('is_published', false)
+                             ->count();
 
         return view('frontend.admin.produk.index', compact('products', 'totalPublished', 'totalDraft'));
     }
@@ -49,16 +57,16 @@ class ProdukController extends Controller
             'author'         => 'nullable|string|max:255',
             'price'          => 'required|numeric',
             'stock'          => 'required|integer',
-            'images'         => 'required|array|min:1|max:3', // Pastikan images adalah array
+            'images'         => 'required|array|min:1|max:3', 
             'images.*'       => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'year_made'      => 'nullable|integer',
             'is_published'   => 'nullable',
+            'completeness'   => 'nullable|string|max:255',
         ]);
 
         $images = [];
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
-            
                 if ($image) {
                     $images[] = $image->store('products', 'public');
                 }
@@ -66,12 +74,14 @@ class ProdukController extends Controller
         }
 
         Product::create([
+            'user_id'         => Auth::id(), 
             'name'            => $request->name,
             'author'          => $request->author,
             'description'     => $request->description,
             'year_made'       => $request->year_made,
             'color'           => $request->color,
             'occasion'        => $request->occasion,
+            'completeness'    => $request->completeness,
             'measure_bust'    => $request->measure_bust,
             'measure_waist'   => $request->measure_waist,
             'measure_hip'     => $request->measure_hip,
@@ -79,6 +89,7 @@ class ProdukController extends Controller
             'price'           => $request->price,
             'materials'       => $request->materials,
             'stock'           => $request->stock,
+            'status'          => 'approved', 
             'is_published'    => $request->boolean('is_published'), 
             'images'          => $images,
         ]);
@@ -97,37 +108,30 @@ class ProdukController extends Controller
         $product = Product::findOrFail($id);
         
         $request->validate([
-            'name'     => 'required|string|max:255',
-            'price'    => 'required|numeric',
-            'stock'    => 'required|integer',
-            'images.*' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'name'         => 'required|string|max:255',
+            'price'        => 'required|numeric',
+            'stock'        => 'required|integer',
+            'images.*'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'completeness' => 'nullable|string|max:255',
         ]);
 
-  
         $data = $request->except('images'); 
         $data['is_published'] = $request->boolean('is_published');
 
-
         $currentImages = is_string($product->images) ? json_decode($product->images, true) : ($product->images ?? []);
 
-  
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $index => $newFile) {
                 if ($newFile) {
-       
                     if (isset($currentImages[$index]) && Storage::disk('public')->exists($currentImages[$index])) {
                         Storage::disk('public')->delete($currentImages[$index]);
                     }
 
-         
                     $path = $newFile->store('products', 'public');
-
-            
                     $currentImages[$index] = $path;
                 }
             }
             
-     
             ksort($currentImages);
             $data['images'] = array_values($currentImages);
         }
@@ -136,21 +140,23 @@ class ProdukController extends Controller
 
         return redirect()->route('admin.produk.index')->with('success', 'Produk berhasil diperbarui!');
     }
+
     public function destroy($id)
     {
-       $products = Product::all();
-        foreach ($products as $p) {
-            if ($p->images) {
-                $images = is_string($p->images) ? json_decode($p->images, true) : $p->images;
-                foreach ($images as $img) {
+        $product = Product::findOrFail($id);
+
+        // Hapus gambar terkait di storage
+        if ($product->images) {
+            $images = is_string($product->images) ? json_decode($product->images, true) : $product->images;
+            foreach ($images as $img) {
+                if (Storage::disk('public')->exists($img)) {
                     Storage::disk('public')->delete($img);
                 }
             }
         }
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        Product::truncate(); 
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
-        return redirect()->route('admin.produk.index')->with('success', 'Data produk berhasil dihapus');
-        }
+        $product->delete();
+
+        return redirect()->route('admin.produk.index')->with('success', 'Data produk berhasil dihapus.');
+    }
 }

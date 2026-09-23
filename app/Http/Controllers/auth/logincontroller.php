@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use App\Enums\RoleEnum;
 
 class logincontroller extends Controller
 {
@@ -14,10 +15,10 @@ class logincontroller extends Controller
     {
         return view('auth.login');
     }
-public function store(Request $request)
+    public function store(Request $request)
     {
         $request->validate([
-            'email' => 'required|string|email',
+            'email'    => 'required|string|email',
             'password' => 'required|string',
         ]);
 
@@ -26,23 +27,38 @@ public function store(Request $request)
         if (!$user || !Hash::check($request->password, $user->password)) {
             return back()->withErrors([
                 'email' => 'Email atau password salah.',
-            ])->withInput();
+            ])->onlyInput('email');
         }
 
-        Auth::login($user);
+        Auth::login($user, $request->boolean('remember'));
 
-        // Redirect & Kirim pesan sukses yang akan dibaca SweetAlert
-        if ($user->hasRole('ADMINISTRATOR')) {
-            return redirect()->route('admin.dashboard')->with('success', 'Selamat datang kembali, Admin!');
+
+        $request->session()->regenerate();
+
+
+        if ($user->hasRole(RoleEnum::ADMINISTRATOR)) {
+            return redirect()->intended(route('admin.dashboard'))
+                ->with('success', 'Selamat datang kembali, Admin!');
         }
-        
-        // Sesuaikan dengan role yang Anda gunakan (CUSTOMER atau STUDENT)
-        if ($user->hasRole('CUSTOMER') || $user->hasRole('STUDENT')) {
-            return redirect()->route('customer.catalog.index')->with('success', 'Senang melihatmu kembali, ' . $user->name . '!');
-        } 
 
+  
+        if ($user->hasRole(RoleEnum::MAHASISWA)) {
+            return redirect()->intended(route('mahasiswa.home.index'))
+                ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
+        }
+
+
+        if ($user->hasRole(RoleEnum::CUSTOMER)) {
+            return redirect()->intended(route('customer.catalog.index'))
+                ->with('success', 'Senang melihatmu kembali, ' . $user->name . '!');
+        }
+
+        // Jika role tidak terdaftar di sistem
         Auth::logout();
-        return redirect()->route('login')->withErrors(['email' => 'Role tidak dikenali.']);
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->withErrors(['email' => 'Role pengguna tidak memiliki akses.']);
     }
 
     public function logout(Request $request)

@@ -12,19 +12,20 @@ class RoleSeeder extends Seeder
     /**
      * Run the database seeds.
      */
-     public function run(): void
+    public function run(): void
     {
         Role::firstOrCreate([
-            'name' => 'ADMINISTRATOR',
-        ],[
-            'name' => 'ADMINISTRATOR',
+            'name' => RoleEnum::ADMINISTRATOR,
             'guard_name' => 'web',
         ]);
 
         Role::firstOrCreate([
-            'name' => 'CUSTOMER',
-        ],[
-            'name' => 'CUSTOMER',
+            'name' => RoleEnum::MAHASISWA,
+            'guard_name' => 'web',
+        ]);
+
+        Role::firstOrCreate([
+            'name' => RoleEnum::CUSTOMER,
             'guard_name' => 'web',
         ]);
     }

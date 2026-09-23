@@ -12,12 +12,14 @@ use BenSampo\Enum\Enum;
 final class RoleEnum extends Enum
 {
     const ADMINISTRATOR = 'ADMINISTRATOR';
+    const MAHASISWA = 'MAHASISWA';
     const CUSTOMER = 'CUSTOMER';
 
     public static function roles(){
         $roles = [
-            'ADMINISTRATOR',
-            'CUSTOMER',
+            self::ADMINISTRATOR,
+            self::MAHASISWA,
+            self::CUSTOMER,
         ];
         return $roles;
     }

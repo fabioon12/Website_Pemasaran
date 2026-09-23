@@ -20,14 +20,15 @@ class BookingController extends Controller
     }
     public function store(Request $request, $productId)
     {
-       $product = Product::findOrFail($productId);
+        $product = Product::findOrFail($productId);
 
         $request->validate([
             'start_date' => 'required|date|after_or_equal:today',
             'end_date'   => 'required|date|after:start_date',
-            'duration' => 'required|integer|min:1|max:4',
-            'occasion' => 'required|string|max:255',
-            'venue' => 'required|string|max:255',
+            'duration'   => 'required|integer|min:1|max:4',
+            'occasion'   => 'required|string|max:255',
+            'venue'      => 'required|string|max:255',
+            'voucher_code' => 'nullable|string', 
         ]);
 
         if ($product->stock <= 0) {
@@ -35,27 +36,37 @@ class BookingController extends Controller
         }
 
         $totalPrice = $product->price * $request->duration;
+        $appliedVoucher = null;
+
+        if ($request->filled('voucher_code') && strtoupper($request->voucher_code) === 'CFKUY') {
+            $totalPrice = 0;
+            $appliedVoucher = 'CFKUY';
+        }
 
         try {
-            DB::transaction(function () use ($request, $product, $totalPrice) {
+            DB::transaction(function () use ($request, $product, $totalPrice, $appliedVoucher) {
                 
                 Booking::create([
-                    'user_id' => Auth::id(),
-                    'product_id' => $product->id,
+                    'user_id'     => Auth::id(),
+                    'product_id'  => $product->id,
                     'start_date'  => $request->start_date, 
                     'end_date'    => $request->end_date,
-                    'duration' => $request->duration,
+                    'duration'    => $request->duration,
                     'total_price' => $totalPrice,
-                    'status' => 'pending',
-                    'occasion' => $request->occasion,
-                    'venue' => $request->venue,
+                    'voucher_code' => $appliedVoucher, 
+                    'status'      => 'pending',
+                    'occasion'    => $request->occasion,
+                    'venue'       => $request->venue,
                 ]);
 
                 $product->decrement('stock', 1);
             });
 
             return redirect()->route('customer.rental.index')
-                    ->with('success', 'Booking berhasil! Menunggu persetujuan admin.');
+                    ->with('success', $totalPrice == 0 
+                        ? 'Booking berhasil dengan Voucher Gratis! Menunggu persetujuan admin.' 
+                        : 'Booking berhasil! Menunggu persetujuan admin.');
+
         } catch (\Exception $e) {
             return back()->with('error', 'Something went wrong: ' . $e->getMessage());
         }

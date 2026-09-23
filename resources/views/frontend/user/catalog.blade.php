@@ -171,7 +171,8 @@
     <div class="row g-4">
         @forelse($products as $product)
         <div class="col-6 col-md-4 col-lg-3 reveal">
-            <div class="fashion-card">
+            <div class="fashion-card position-relative"> 
+                
                 <div id="slider-{{ $product->id }}" class="carousel slide img-container shadow-sm mb-3" data-bs-ride="false">
                     @php
                         $images = is_array($product->images) ? $product->images : json_decode($product->images, true);
@@ -187,23 +188,27 @@
                     </div>
 
                     @if(count($images) > 1)
-                    <button class="carousel-control-prev" type="button" data-bs-target="#slider-{{ $product->id }}" data-bs-slide="prev">
+                    <button class="carousel-control-prev z-3" type="button" data-bs-target="#slider-{{ $product->id }}" data-bs-slide="prev">
                         <span class="carousel-control-prev-icon"></span>
                     </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#slider-{{ $product->id }}" data-bs-slide="next">
+                    <button class="carousel-control-next z-3" type="button" data-bs-target="#slider-{{ $product->id }}" data-bs-slide="next">
                         <span class="carousel-control-next-icon"></span>
                     </button>
                     @endif
 
                     <div class="rent-now-overlay">
-                        <a href="{{ route('customer.booking.show', $product->id) }}" class="btn-rent-overlay text-decoration-none">
-                            {{ $product->stock > 0 ? 'Rent Now' : 'Waitlist' }}
+                        <a href="{{ route('customer.catalog.show', $product->id) }}" class="btn-rent-overlay text-decoration-none stretched-link">
+                            Review
                         </a>
                     </div>
                 </div>
 
                 <div class="text-start">
-                    <h6 class="fw-bold text-uppercase mb-0" style="font-size: 0.85rem; letter-spacing: 0.5px;">{{ $product->name }}</h6>
+                    <h6 class="fw-bold text-uppercase mb-0" style="font-size: 0.85rem; letter-spacing: 0.5px;">
+                        <a href="{{ route('customer.catalog.show', $product->id) }}" class="text-decoration-none text-dark hover-opacity">
+                            {{ $product->name }}
+                        </a>
+                    </h6>
                     <p class="text-muted mb-2" style="font-size: 0.75rem;">{{ $product->author ?? 'Archive Collection' }}</p>
                     
                     <div class="d-flex justify-content-between align-items-end pt-2 border-top">
