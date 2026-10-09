@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Mahasiswa;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Product;
+use App\Models\ProductComment;
+use Illuminate\Support\Facades\Auth;
 
 
 class CatalogController extends Controller
@@ -57,10 +59,29 @@ class CatalogController extends Controller
     }
     public function show($id)
     {
-        $product = Product::where('status', 'approved')
+        $product = Product::with(['comments.user'])
+            ->where('status', 'approved')
             ->where('is_published', true)
             ->findOrFail($id);
 
         return view('frontend.mahasiswa.catalog.show', compact('product'));
+    }
+    public function storeComment(Request $request, $productId)
+    {
+        $request->validate([
+            'content' => 'required|string|max:1000',
+            'rating'  => 'nullable|integer|min:1|max:5',
+        ]);
+
+        $product = Product::findOrFail($productId);
+
+        ProductComment::create([
+            'product_id' => $product->id,
+            'user_id'    => Auth::id(),
+            'content'    => $request->content,
+            'rating'     => $request->rating ?? 5,
+        ]);
+
+        return redirect()->back()->with('success', 'Ulasan berhasil ditambahkan!');
     }
 }

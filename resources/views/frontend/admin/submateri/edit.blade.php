@@ -169,8 +169,8 @@
                     <div class="tab-content">
                         {{-- Tab Teks --}}
                         <div class="tab-pane fade show active" id="pills-text">
-                            <input id="trix_editor" type="hidden" name="konten" value="{{ old('konten', $subMateri->konten) }}">
-                            <trix-editor input="trix_editor" class="bg-white" style="min-height: 350px; border-radius: 12px;"></trix-editor>
+                            <input id="trix-editor" type="hidden" name="konten" value="{{ old('konten', $subMateri->konten ?? '') }}">
+                            <trix-editor input="trix-editor" class="bg-white p-3 shadow-sm" style="min-height: 350px; border-radius: 12px;"></trix-editor>
                         </div>
 
                         {{-- Tab Video --}}
@@ -199,24 +199,30 @@
                         <div class="tab-pane fade" id="pills-quiz">
                             <div id="quiz-wrapper">
                                 @foreach($subMateri->quizzes as $index => $quiz)
-                                <div class="quiz-card p-4 mb-4 shadow-sm border">
-                                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
-                                        <h6 class="fw-bold mb-0">Pertanyaan #{{ $index + 1 }}</h6>
-                                        <button type="button" class="btn btn-sm btn-outline-danger border-0" onclick="this.parentElement.parentElement.remove()"><i class="bi bi-trash"></i></button>
+                                <div class="quiz-card p-4 mb-4 shadow-sm border rounded-4 bg-white">
+                                    <div class="d-flex justify-content-between mb-3 border-bottom pb-2 align-items-center">
+                                        <h6 class="fw-bold mb-0 text-dark">Pertanyaan #{{ $index + 1 }}</h6>
+                                        <button type="button" class="btn btn-sm btn-outline-danger border-0" onclick="this.closest('.quiz-card').remove()">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
                                     </div>
                                     
                                     <div class="row g-3 mb-4">
                                         <div class="col-md-8">
                                             <label class="small fw-bold">Teks Pertanyaan</label>
-                                            <textarea name="q_text[]" class="form-control bg-light border-0" rows="3">{{ $quiz->pertanyaan_teks }}</textarea>
+                                            <textarea name="q_text[]" class="form-control bg-light border-0" rows="3" placeholder="Tulis pertanyaan di sini...">{{ $quiz->pertanyaan_teks }}</textarea>
                                         </div>
                                         <div class="col-md-4">
-                                            <label class="small fw-bold">Gambar Soal</label>
+                                            <label class="small fw-bold">Gambar Soal (Opsional)</label>
                                             <input type="file" name="q_img[]" class="form-control form-control-sm border-0 bg-light" onchange="previewImg(this)">
+                                            
+                                            <!-- Simpan path gambar soal lama -->
+                                            <input type="hidden" name="old_q_img[]" value="{{ $quiz->pertanyaan_gambar }}">
+
                                             @if($quiz->pertanyaan_gambar)
-                                                <img src="{{ asset('storage/' . $quiz->pertanyaan_gambar) }}" class="img-preview-mini mt-2 border">
+                                                <img src="{{ asset('storage/' . $quiz->pertanyaan_gambar) }}" class="img-preview-mini mt-2 border" style="max-height: 100px;">
                                             @else
-                                                <img class="img-preview-mini mt-2 border" style="display:none">
+                                                <img class="img-preview-mini mt-2 border d-none" style="max-height: 100px;">
                                             @endif
                                         </div>
                                     </div>
@@ -224,24 +230,47 @@
                                     <div class="row g-3">
                                         @foreach(['a', 'b', 'c', 'd'] as $opt)
                                         <div class="col-md-6">
-                                            <div class="option-box">
+                                            <div class="option-box p-3 border rounded-3 bg-light">
                                                 <label class="fw-bold small text-primary mb-2 text-uppercase">Pilihan {{ $opt }}</label>
-                                                <input type="text" name="q_opt_{{ $opt }}[]" class="form-control form-control-sm mb-2" value="{{ $quiz->{'jawaban_'.$opt.'_teks'} }}">
-                                                <input type="file" name="q_opt_img_{{ $opt }}[]" class="form-control form-control-sm bg-white" onchange="previewImg(this)">
+                                                <input type="text" name="q_opt_{{ $opt }}[]" class="form-control form-control-sm mb-2 border-0 shadow-sm" placeholder="Teks jawaban {{ strtoupper($opt) }}..." value="{{ $quiz->{'jawaban_'.$opt.'_teks'} }}">
+                                                <input type="file" name="q_opt_img_{{ $opt }}[]" class="form-control form-control-sm bg-white border-0" onchange="previewImg(this)">
+                                                
+                                                <!-- Simpan path gambar opsi lama -->
+                                                <input type="hidden" name="old_q_opt_img_{{ $opt }}[]" value="{{ $quiz->{'jawaban_'.$opt.'_gambar'} }}">
+
                                                 @if($quiz->{'jawaban_'.$opt.'_gambar'})
-                                                    <img src="{{ asset('storage/' . $quiz->{'jawaban_'.$opt.'_gambar'}) }}" class="img-preview-mini border">
+                                                    <img src="{{ asset('storage/' . $quiz->{'jawaban_'.$opt.'_gambar'}) }}" class="img-preview-mini border mt-2" style="max-height: 80px;">
                                                 @else
-                                                    <img class="img-preview-mini border" style="display:none">
+                                                    <img class="img-preview-mini border mt-2 d-none" style="max-height: 80px;">
                                                 @endif
                                             </div>
                                         </div>
                                         @endforeach
                                     </div>
+
+                                    <div class="mt-4 p-3 bg-soft-success rounded-3 border border-success border-opacity-25">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-6">
+                                                <label class="fw-bold text-success small"><i class="bi bi-check-circle-fill me-1"></i> Tentukan Kunci Jawaban</label>
+                                                <select name="q_correct_ans[]" class="form-select form-select-sm border-success border-opacity-50" required>
+                                                    <option value="" disabled {{ empty($quiz->kunci_jawaban) ? 'selected' : '' }}>-- Pilih Jawaban Benar --</option>
+                                                    <option value="a" {{ strtolower($quiz->kunci_jawaban ?? '') == 'a' ? 'selected' : '' }}>Pilihan A</option>
+                                                    <option value="b" {{ strtolower($quiz->kunci_jawaban ?? '') == 'b' ? 'selected' : '' }}>Pilihan B</option>
+                                                    <option value="c" {{ strtolower($quiz->kunci_jawaban ?? '') == 'c' ? 'selected' : '' }}>Pilihan C</option>
+                                                    <option value="d" {{ strtolower($quiz->kunci_jawaban ?? '') == 'd' ? 'selected' : '' }}>Pilihan D</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small class="text-muted italic mt-2 d-block">* Pastikan teks pilihan yang dipilih sudah terisi.</small>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                                 @endforeach
                             </div>
-                            <button type="button" class="btn btn-dark btn-sm rounded-pill px-4" onclick="addQuestion()">
-                                <i class="bi bi-plus-lg me-2"></i>Tambah Pertanyaan Baru
+
+                            <button type="button" class="btn btn-dark btn-sm rounded-pill px-4 mt-3" onclick="addQuestion()">
+                                <i class="bi bi-plus-lg me-2"></i>Tambah Pertanyaan
                             </button>
                         </div>
                     </div>
@@ -287,6 +316,9 @@
     </form>
 </div>
 
+<link rel="stylesheet" type="text/css" href="https://unpkg.com/trix@2.0.8/dist/trix.css">
+<script type="text/javascript" src="https://unpkg.com/trix@2.0.8/dist/trix.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 <script>
     // Logic preview dan tambah pertanyaan sama dengan halaman Create
     function previewImg(input) {
@@ -342,36 +374,43 @@
         wrapper.insertAdjacentHTML('beforeend', html);
     }
     document.addEventListener("trix-attachment-add", function(event) {
-    if (event.attachment.file) {
+        if (event.attachment.file) {
             uploadFileAttachment(event.attachment);
         }
     });
 
     function uploadFileAttachment(attachment) {
-        var formData = new FormData();
-        formData.append("image", attachment.file);
+        var file = attachment.file || attachment.getFile();
+        if (!file) return;
 
-        axios.post('{{ route("admin.submateri.upload-image") }}', formData, {
-            headers: { 
-                'Content-Type': 'multipart/form-data',
-                // Memastikan CSRF terkirim jika tidak diatur global
-                'X-CSRF-TOKEN': '{{ csrf_token() }}' 
+        var formData = new FormData();
+        formData.append("image", file);
+
+        fetch('{{ route("admin.submateri.upload-image") }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
             },
-            onUploadProgress: (progressEvent) => {
-                var progress = (progressEvent.loaded / progressEvent.total) * 100;
-                attachment.setUploadProgress(progress);
-            }
+            body: formData
         })
         .then(response => {
-            attachment.setAttributes({
-                url: response.data.url,
-                href: response.data.url,
-                contentType: "image/png" // Paksa agar Trix membacanya sebagai image preview
-            });
+            if (!response.ok) {
+                throw new Error('Upload gagal');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.url) {
+                // Set URL permanen dari server ke Trix attachment
+                attachment.setAttributes({
+                    url: data.url,
+                    href: data.url
+                });
+            }
         })
         .catch(error => {
-            console.error("Upload failed", error);
-            alert("Gagal mengunggah gambar. Pastikan ukuran file tidak terlalu besar.");
+            console.error("Upload error:", error);
+            alert("Gagal mengunggah gambar ke dalam konten.");
             attachment.remove();
         });
     }

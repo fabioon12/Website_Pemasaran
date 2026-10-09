@@ -173,8 +173,8 @@
                     <div class="tab-content">
                         {{-- Tab Teks --}}
                         <div class="tab-pane fade show active" id="pills-text">
-                            <input id="trix-editor" type="hidden" name="konten">
-                            <trix-editor input="trix-editor" class="bg-white" style="min-height: 350px; border-radius: 12px;"></trix-editor>
+                            <input id="trix-editor" type="hidden" name="konten" value="{{ old('konten', $materi->konten ?? '') }}">
+                            <trix-editor input="trix-editor" class="bg-white p-3 shadow-sm" style="min-height: 350px; border-radius: 12px;"></trix-editor>
                         </div>
 
                         {{-- Tab Video --}}
@@ -298,8 +298,10 @@
     </form>
 </div>
 
+<link rel="stylesheet" type="text/css" href="https://unpkg.com/trix@2.0.8/dist/trix.css">
+<script type="text/javascript" src="https://unpkg.com/trix@2.0.8/dist/trix.umd.min.js"></script>
+
 <script>
-    // Preview gambar kecil (untuk kuis)
     function previewImg(input) {
         const preview = input.nextElementSibling;
         if (input.files && input.files[0]) {
@@ -312,7 +314,6 @@
         }
     }
 
-    // Preview thumbnail utama
     function previewThumb(input) {
         const preview = document.getElementById('thumb-preview');
         const placeholder = document.getElementById('thumb-placeholder');
@@ -327,7 +328,6 @@
         }
     }
 
-    // Tambah pertanyaan kuis dinamis
     let questionCount = 1;
 
     function addQuestion() {
@@ -387,20 +387,23 @@
         `;
         wrapper.insertAdjacentHTML('beforeend', html);
     }
-    document.addEventListener("trix-attachment-add", function(event) {
-    if (event.attachment.file) {
+   document.addEventListener("trix-attachment-add", function(event) {
+        if (event.attachment.file) {
             uploadFileAttachment(event.attachment);
         }
     });
 
     function uploadFileAttachment(attachment) {
+        // Ambil file dari attachment
+        var file = attachment.getFile() || attachment.file;
+        if (!file) return;
+
         var formData = new FormData();
-        formData.append("image", attachment.file);
+        formData.append("image", file);
 
         axios.post('{{ route("admin.submateri.upload-image") }}', formData, {
             headers: { 
                 'Content-Type': 'multipart/form-data',
-                // Memastikan CSRF terkirim jika tidak diatur global
                 'X-CSRF-TOKEN': '{{ csrf_token() }}' 
             },
             onUploadProgress: (progressEvent) => {
@@ -409,10 +412,14 @@
             }
         })
         .then(response => {
+            // Ambil URL dan tentukan contentType dinamis dari file yang diupload
+            const imageUrl = response.data.url;
+            const mimeType = file.type || "image/png"; // Dinamis sesuai tipe file (jpg/png/webp)
+
             attachment.setAttributes({
-                url: response.data.url,
-                href: response.data.url,
-                contentType: "image/png" // Paksa agar Trix membacanya sebagai image preview
+                url: imageUrl,
+                href: imageUrl,
+                contentType: mimeType // Mengatur MIME type secara dinamis
             });
         })
         .catch(error => {

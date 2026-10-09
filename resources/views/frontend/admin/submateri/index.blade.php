@@ -86,6 +86,12 @@
                             <td class="pe-4 text-end">
                                 <div class="d-flex justify-content-end gap-2">
                                     {{-- Edit Button --}}
+                                    <a href="{{ route('admin.submateri.quiz-results', [$materi->id, $sub->id]) }}" 
+                                        class="btn btn-sm btn-light border rounded-3" 
+                                        style="width: 32px; height: 32px;" 
+                                        title="Lihat Hasil Kuis">
+                                            <i class="bi bi-eye text-primary"></i>
+                                    </a>
                                     <a href="{{ route('admin.submateri.edit', [$materi->id, $sub->id]) }}" class="btn btn-sm btn-light border rounded-3" style="width: 32px; height: 32px;">
                                         <i class="bi bi-pencil"></i>
                                     </a>

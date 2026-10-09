@@ -155,9 +155,24 @@
                     </div>
                 </div>
 
+                
                 {{-- UKURAN / MEASUREMENTS --}}
                 <h3 class="section-title">Detail Ukuran (Measurements)</h3>
                 <div class="measurement-grid">
+                    @if($product->designer_instagram)
+                    <div class="measure-card">
+                        <span class="measure-label">Instagram Designer</span>
+                        <div>
+                            <a href="https://instagram.com/{{ ltrim($product->designer_instagram, '@') }}" 
+                            target="_blank" 
+                            class="text-decoration-none fw-semibold text-dark d-inline-flex align-items-center gap-1">
+                                <i class="fab fa-instagram text-danger fs-6"></i>
+                                <span class="measure-val small">{{ '@' . ltrim($product->designer_instagram, '@') }}</span>
+                            </a>
+                        </div>
+                    </div>
+                    @endif
+
                     <div class="measure-card">
                         <span class="measure-label">Lingkar Dada (Bust)</span>
                         <div><span class="measure-val">{{ $product->measure_bust ?? '--' }}</span><span class="measure-unit">cm</span></div>
@@ -187,6 +202,109 @@
                         <span class="text-muted">Status Jumlah / Stok</span>
                         <span class="fw-bold">{{ $product->stock }} Unit</span>
                     </div>
+                </div>
+                
+                {{-- Rating --}}
+                <div class="reviews-section mt-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h3 class="section-title mb-0">Ulasan Pemesan</h3>
+                        <span class="badge bg-dark rounded-pill">{{ $product->comments->count() }}</span>
+                    </div>
+
+                    {{-- DAFTAR ULASAN YANG SUDAH MASUK --}}
+                    <div class="comment-list mb-4">
+                        @forelse($product->comments as $comment)
+                        <div class="comment-item p-3 mb-3 rounded-3 bg-white border border-light-subtle shadow-sm transition-all position-relative">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                {{-- Profil User & Nama --}}
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar-circle-sm bg-dark text-white fw-bold d-flex align-items-center justify-content-center rounded-circle shadow-xs" 
+                                        style="width: 34px; height: 34px; font-size: 0.75rem; letter-spacing: -0.5px;">
+                                        {{ strtoupper(substr($comment->user->name ?? 'C', 0, 1)) }}
+                                    </div>
+                                    <div>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <span class="fw-bold text-dark mb-0" style="font-size: 0.85rem; letter-spacing: -0.2px;">
+                                                {{ $comment->user->name ?? 'Customer' }}
+                                            </span>
+                                            @if(auth()->check() && $comment->user_id === auth()->id())
+                                                <span class="badge bg-dark-subtle text-dark border border-dark-subtle rounded-pill px-2" style="font-size: 0.55rem; font-weight: 600;">
+                                                    Anda
+                                                </span>
+                                            @endif
+                                        </div>
+                                        <span class="text-muted d-block" style="font-size: 0.65rem; font-weight: 500;">
+                                            {{ $comment->created_at ? $comment->created_at->diffForHumans() : '' }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {{-- Rating Bintang --}}
+                                <div class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill bg-light border border-light-subtle">
+                                    <i class="bi bi-star-fill text-warning" style="font-size: 0.65rem;"></i>
+                                    <span class="fw-bold text-dark" style="font-size: 0.75rem;">{{ $comment->rating ?? 5 }}.0</span>
+                                </div>
+                            </div>
+
+                            {{-- Isi Pesan Ulasan --}}
+                            <p class="text-secondary mb-0 pt-1" style="font-size: 0.85rem; line-height: 1.6; font-weight: 400;">
+                                {{ $comment->content }}
+                            </p>
+                        </div>
+                            @empty
+                                <div class="text-center py-4 text-muted bg-light rounded border">
+                                    <i class="bi bi-chat-left-text fs-3 opacity-50 d-block mb-2"></i>
+                                    <span class="small d-block">Belum ada ulasan untuk produk ini.</span>
+                                </div>
+                            @endforelse
+                        </div>
+
+                        {{-- FORM / STATUS KONDISIONAL BERDASARKAN STATUS USER --}}
+                        @auth
+                            @php
+                                $hasCommented = $product->comments->contains('user_id', auth()->id());
+                            @endphp
+
+                            @if(!$hasCommented)
+                                {{-- Form jika user belum berkomentar --}}
+                                <div class="card p-3 bg-light border-0 shadow-sm">
+                                    <h6 class="fw-bold mb-3 small">Tulis Ulasan Anda</h6>
+                                    <form action="{{ route('mahasiswa.catalog.comment.store', $product->id) }}" method="POST">
+                                        @csrf
+                                        <div class="mb-2">
+                                            <textarea name="content" class="form-control form-control-sm" rows="3" placeholder="Tulis ulasan Anda..." required></textarea>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label small text-muted mb-1">Berikan Rating:</label>
+                                            <select name="rating" class="form-select form-select-sm">
+                                                <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                                                <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                                                <option value="3">⭐⭐⭐ (3/5)</option>
+                                                <option value="2">⭐⭐ (2/5)</option>
+                                                <option value="1">⭐ (1/5)</option>
+                                            </select>
+                                        </div>
+                                        <button type="submit" class="btn btn-dark btn-sm w-100 fw-semibold" style="font-size: 0.75rem;">
+                                            KIRIM ULASAN
+                                        </button>
+                                    </form>
+                                </div>
+                            @else
+                                {{-- Notifikasi jika user sudah berkomentar --}}
+                                <div class="text-center">
+                                    <span class="badge bg-light text-dark border py-2 px-3 fw-normal w-100" style="font-size: 0.85rem;">
+                                        <i class="bi bi-check-circle-fill text-success me-1"></i> Anda telah memberikan ulasan
+                                    </span>
+                                </div>
+                            @endif
+                        @else
+                            {{-- Tombol Login jika belum terautentikasi --}}
+                            <div class="text-center">
+                                <a href="{{ route('login') }}" class="btn btn-outline-dark btn-sm w-100" style="font-size: 0.75rem;">
+                                    LOG IN UNTUK MEMBERI ULASAN
+                                </a>
+                            </div>
+                        @endauth
                 </div>
             </div>
         </div>

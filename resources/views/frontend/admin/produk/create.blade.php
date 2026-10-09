@@ -105,6 +105,14 @@
                             <label class="form-label">Kelengkapan Karya</label>
                             <input type="text" name="completeness" class="form-control border-0 bg-light p-3 rounded-3" placeholder="Contoh: Dress, Belt, & Headpiece"value="{{ old('completeness') }}">
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Instagram Designer</label>
+                            <div class="input-group">
+                                <span class="input-group-text border-0 bg-light rounded-start-3 ps-3 text-muted">@</span>
+                                <input type="text" name="designer_instagram" class="form-control border-0 bg-light p-3 rounded-end-3" placeholder="username" value="{{ old('designer_instagram') }}">
+                            </div>
+                        </div>
+                        
                     </div>
                 </div>
 

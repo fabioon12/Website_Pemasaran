@@ -189,9 +189,9 @@
     <div class="row g-4">
         @forelse($products as $product)
         <div class="col-6 col-md-4 col-lg-3 reveal">
-            <div class="fashion-card">
+            <div class="fashion-card h-100 d-flex flex-column justify-content-between">
                 
-                {{-- SLIDER DENGAN UKURAN SERAGAM --}}
+                {{-- SLIDER / GAMBAR PRODUK --}}
                 <div id="slider-{{ $product->id }}" class="carousel slide img-container shadow-sm mb-3" data-bs-ride="false">
                     @php
                         $images = is_array($product->images) ? $product->images : json_decode($product->images, true);
@@ -201,12 +201,12 @@
                     <div class="carousel-inner">
                         @foreach($images as $idx => $img)
                         <div class="carousel-item {{ $idx == 0 ? 'active' : '' }}">
-                            <img src="{{ asset('storage/' . $img) }}" alt="{{ $product->name }}" loading="lazy">
+                            <img src="{{ asset('storage/' . $img) }}" alt="{{ $product->name }}" loading="lazy" class="w-100 object-fit-cover">
                         </div>
                         @endforeach
                     </div>
 
-                    {{-- Navigasi Geser (Muncul saat Hover) --}}
+                    {{-- Navigasi Slider --}}
                     @if(count($images) > 1)
                     <button class="carousel-control-prev" type="button" data-bs-target="#slider-{{ $product->id }}" data-bs-slide="prev">
                         <span class="carousel-control-prev-icon"></span>
@@ -216,47 +216,52 @@
                     </button>
                     @endif
 
+                    {{-- Overlay saat hover pada gambar --}}
                     <div class="rent-now-overlay">
-                        <a href="{{ route('customer.booking.show', $product->id) }}" class="btn-rent-overlay text-decoration-none">
-                            {{ $product->stock > 0 ? 'Rent Now' : 'Waitlist' }}
+                        <a href="{{ route('catalog.show', $product->id) }}" class="btn-rent-overlay text-decoration-none">
+                            Review
                         </a>
                     </div>
                 </div>
 
-                {{-- INFO PRODUK (Sesuai gaya katalog terbaru) --}}
-                <div class="text-start">
-                    <h6 class="product-name">{{ $product->name }}</h6>
-                    <p class="product-author">{{ $product->author ?? 'Archive Collection' }}</p>
-                    
-                    <div class="d-flex justify-content-between align-items-end pt-2 border-top">
+                {{-- INFORMASI PRODUK --}}
+                <div class="text-start d-flex flex-column flex-grow-1">
+                    {{-- 1. Judul Produk --}}
+                    <h6 class="product-name fw-bold mb-1 text-truncate" title="{{ $product->name }}">
+                        {{ $product->name }}
+                    </h6>
+
+                    {{-- 2. Deskripsi Ringkas --}}
+                    <p class="product-description text-muted small mb-3" style="font-size: 0.75rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.2em; line-height: 1.1em;">
+                        {{ $product->description ?? 'Tidak ada deskripsi rinci untuk produk ini.' }}
+                    </p>
+
+                    {{-- 3. Tahun & Jumlah Penyewa (Wear Count) --}}
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto mb-3">
+                        {{-- Tahun Pembuatan --}}
                         <div>
-                            <div class="text-muted small" style="font-size: 0.65rem;">{{ $product->year_made ?? 'N/A' }}</div>
-                            <div class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</div>
+                            <span class="text-uppercase text-muted fw-bold d-block" style="font-size: 0.55rem; letter-spacing: 0.5px;">Tahun</span>
+                            <span class="fw-semibold text-dark" style="font-size: 0.75rem;">{{ $product->year_made ?? 'N/A' }}</span>
                         </div>
 
-                        {{-- WEAR COUNT & STATUS --}}
+                        {{-- Jumlah Penyewa / Wear Count --}}
                         <div class="text-end">
-                            <div class="mb-1 d-flex align-items-center justify-content-end" style="font-size: 0.65rem; color: #666; font-weight: 700;">
-                                <i class="bi bi-arrow-repeat me-1" style="font-size: 0.8rem; color: #000;"></i> 
-                                <span>{{ $product->wear_count ?? 0 }} <span class="text-uppercase" style="font-size: 0.55rem; letter-spacing: 0.5px; font-weight: 400;">Worn</span></span>
-                            </div>
-                            
-                            <div class="small fw-bold text-uppercase" style="font-size: 0.6rem;">
-                                @if($product->stock > 0)
-                                    <span class="status-dot"></span><span class="text-success">Available</span>
-                                @else
-                                    <span class="text-danger">Rented</span>
-                                @endif
+                            <span class="text-uppercase text-muted fw-bold d-block" style="font-size: 0.55rem; letter-spacing: 0.5px;">Terpakai</span>
+                            <div class="d-flex align-items-center justify-content-end" style="font-size: 0.75rem; font-weight: 700;">
+                                <i class="bi bi-arrow-repeat me-1 text-dark" style="font-size: 0.8rem;"></i> 
+                                <span>{{ $product->wear_count ?? 0 }} <span class="text-uppercase fw-normal" style="font-size: 0.6rem;">Kali</span></span>
                             </div>
                         </div>
                     </div>
+
                 </div>
+
             </div>
         </div>
         @empty
         <div class="col-12 text-center py-5">
             <i class="bi bi-archive text-muted" style="font-size: 3rem;"></i>
-            <p class="text-muted mt-3">No products found in our archive.</p>
+            <p class="text-muted mt-3">Tidak ada produk ditemukan di dalam arsip.</p>
         </div>
         @endforelse
     </div>

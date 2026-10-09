@@ -96,7 +96,6 @@ public function index(Request $request)
 
     public function edit($id)
     {
-        // Pastikan hanya bisa mengedit produk miliknya sendiri
         $product = Product::where('user_id', Auth::id())->findOrFail($id);
 
         return view('frontend.mahasiswa.produk.update', compact('product'));

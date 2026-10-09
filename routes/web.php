@@ -23,15 +23,16 @@ use App\Http\Controllers\Mahasiswa\ProdukController as ProdukMahasiswaController
 use App\Http\Controllers\Mahasiswa\CatalogController as CatalogMahasiswaController;
 use App\Http\Controllers\Mahasiswa\MatapelajaranController as MatapelajaranMahasiswaController;
 
-
-
-// Authentication Routes
-Route::middleware(['redirectIfAuthenticated'])->group(function () {
     Route::get('/', function () {
         return view('landingpage.welcome');
     })->name('welcome');
 
     Route::get('/catalog', [CataloglandingController::class, 'index'])->name('catalog.index');
+    Route::get('/catalog/{id}', [CataloglandingController::class, 'show'])->name('catalog.show');
+
+// Authentication Routes
+Route::middleware(['redirectIfAuthenticated'])->group(function () {
+
     Route::get('/login', [LoginController::class, 'index'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
     Route::get('/register', [RegisterController::class, 'index'])->name('register');
@@ -56,6 +57,7 @@ Route::prefix('admin')->middleware(['auth', 'role:ADMINISTRATOR'])->group(functi
     // mahasiswa
     Route::get('mahasiswa', [AdminMahasiswaController::class, 'index'])->name('admin.mahasiswa-produk.index');
     Route::get('mahasiswa/mahasiswa-produk/review', [AdminMahasiswaController::class, 'review'])->name('admin.mahasiswa-produk.review');
+    Route::get('mahasiswa/mahasiswa-produk/review/{id}', [AdminMahasiswaController::class, 'reviewdetail'])->name('admin.mahasiswa-produk.review.show');
     Route::get('mahasiswa/mahasiswa-produk/{id}', [AdminMahasiswaController::class, 'show'])->name('admin.mahasiswa-produk.show');
     Route::post('mahasiswa/mahasiswa-produk/{id}/approve', [AdminMahasiswaController::class, 'approve'])->name('admin.mahasiswa-produk.approve');
     Route::post('mahasiswa/mahasiswa-produk/{id}/reject', [AdminMahasiswaController::class, 'reject'])->name('admin.mahasiswa-produk.reject');
@@ -88,6 +90,8 @@ Route::prefix('admin')->middleware(['auth', 'role:ADMINISTRATOR'])->group(functi
         ->name('admin.submateri.update');
     Route::delete('/ruang-materi/{materi_id}/sub-materi/{id}', [SubMateriAdminController::class, 'destroy'])
         ->name('admin.submateri.destroy');
+    Route::get('/ruang-materi/{materi_id}/sub-materi/{id}/quiz-results', [SubMateriAdminController::class, 'quizResults'])
+        ->name('admin.submateri.quiz-results');
     
 });
 
@@ -106,11 +110,13 @@ Route::prefix('mahasiswa')->middleware(['auth', 'role:MAHASISWA'])->group(functi
     //catalog
     Route::get('catalog', [CatalogMahasiswaController::class, 'index'])->name('mahasiswa.catalog.index');
     Route::get('/catalog/{id}', [CatalogMahasiswaController::class, 'show'])->name('mahasiswa.catalog.show');
+    Route::post('/catalog/{id}/comments', [CatalogMahasiswaController::class, 'storeComment'])->name('mahasiswa.catalog.comment.store');
 
     //matapelajaran
     Route::get('ruang-belajar', [MatapelajaranMahasiswaController::class, 'index'])->name('mahasiswa.matapelajaran.index');
     Route::get('/ruang-belajar/{id}', [MatapelajaranMahasiswaController::class, 'show'])->name('mahasiswa.matapelajaran.show');
     Route::get('/ruang-belajar/{materi_id}/bab/{id}', [MatapelajaranMahasiswaController::class, 'belajar'])->name('mahasiswa.matapelajaran.belajar');
+    Route::post('/ruang-belajar/{materi_id}/bab/{id}/submit-quiz', [MatapelajaranMahasiswaController::class, 'submitQuiz'])->name('mahasiswa.matapelajaran.submitQuiz');
 });
 
 
@@ -118,6 +124,7 @@ Route::prefix('customer')->middleware(['auth', 'role:CUSTOMER'])->group(function
     Route::get('home', [HomeController::class, 'index'])->name('customer.home.index');
     Route::get('catalog', [CatalogController::class, 'index'])->name('customer.catalog.index');
     Route::get('/catalog/{id}', [BookingController::class, 'show'])->name('customer.catalog.show');
+    Route::post('/catalog/{id}/comments', [BookingController::class, 'storeComment'])->name('customer.catalog.comment.store');
     Route::post('/booking/{product}', [BookingController::class, 'store'])->name('customer.booking.store');
     Route::get('/my-archives', [BookingController::class, 'index'])->name('customer.rental.index');
     Route::get('/rental/detail/{id}', [BookingController::class, 'showBooking'])->name('customer.user.rental.detail');
@@ -130,6 +137,7 @@ Route::prefix('customer')->middleware(['auth', 'role:CUSTOMER'])->group(function
     Route::get('/ruang-belajar', [MatapelajaranController::class, 'index'])->name('customer.materi.index');
     Route::get('/ruang-belajar/{id}', [MatapelajaranController::class, 'show'])->name('customer.materi.show');
     Route::get('/ruang-belajar/{materi_id}/bab/{id}', [MatapelajaranController::class, 'belajar'])->name('customer.materi.belajar');
+        Route::post('/ruang-belajar/{materi_id}/bab/{id}/submit-quiz', [MatapelajaranController::class, 'submitQuiz'])->name('customer.matapelajaran.submitQuiz');
 });
 
 

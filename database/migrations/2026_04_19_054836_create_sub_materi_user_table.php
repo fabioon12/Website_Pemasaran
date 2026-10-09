@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::create('sub_materi_user', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            // Pastikan nama tabel referensi sesuai, di sini 'sub_materis'
             $table->foreignId('sub_materi_id')->constrained('sub_materis')->onDelete('cascade');
             $table->timestamps();
         });

@@ -36,4 +36,11 @@ class SubMateri extends Model
     {
         return $this->belongsToMany(User::class, 'sub_materi_user');
     }
+    public function quizResults()
+    {
+        // Sesuaikan 'sub_materi_id' dengan nama foreign key di tabel quiz_results Anda
+        return $this->hasMany(QuizResult::class, 'sub_materi_id');
+    }
+
+
 }

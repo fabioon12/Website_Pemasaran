@@ -30,10 +30,8 @@ class ProdukController extends Controller
             });
         }
 
-        // 3. Ambil data urut dari yang terbaru
         $products = $query->latest()->paginate(10)->withQueryString();
 
-        // 4. Hitung statistik khusus milik user yang sedang login saja
         $totalPublished = Product::where('user_id', auth()->id())
                                 ->where('is_published', true)
                                 ->count();
@@ -55,6 +53,7 @@ class ProdukController extends Controller
         $request->validate([
             'name'           => 'required|string|max:255',
             'author'         => 'nullable|string|max:255',
+            'designer_instagram' => 'nullable|string|max:255',
             'price'          => 'required|numeric',
             'stock'          => 'required|integer',
             'images'         => 'required|array|min:1|max:3', 
@@ -77,6 +76,7 @@ class ProdukController extends Controller
             'user_id'         => Auth::id(), 
             'name'            => $request->name,
             'author'          => $request->author,
+            'designer_instagram' => $request->designer_instagram,
             'description'     => $request->description,
             'year_made'       => $request->year_made,
             'color'           => $request->color,
@@ -109,6 +109,7 @@ class ProdukController extends Controller
         
         $request->validate([
             'name'         => 'required|string|max:255',
+            'designer_instagram' => 'nullable|string|max:255',
             'price'        => 'required|numeric',
             'stock'        => 'required|integer',
             'images.*'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048',

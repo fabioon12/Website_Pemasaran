@@ -76,4 +76,8 @@ class User extends Authenticatable
 
         return round(($babSelesai / $totalBab) * 100);
     }
+    public function quizResults()
+    {
+        return $this->hasMany(QuizResult::class);
+    }
 }

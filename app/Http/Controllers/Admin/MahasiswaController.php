@@ -59,6 +59,13 @@ class MahasiswaController extends Controller
 
         return view('frontend.admin.mahasiswa.review', compact('pendingProducts'));
     }
+    public function reviewdetail($id)
+    {
+        $product = Product::with('user')->findOrFail($id);
+
+
+        return view('frontend.admin.mahasiswa.review-show', compact('product'));
+    }
     public function show($id)
     {
         $product = Product::with('user')->findOrFail($id);

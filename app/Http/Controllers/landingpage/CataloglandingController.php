@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class CataloglandingController extends Controller
 {
-public function index(Request $request)
+    public function index(Request $request)
     {
         $query = Product::query()
             ->withCount('bookings') 
@@ -38,5 +38,24 @@ public function index(Request $request)
         $years = Product::distinct()->pluck('year_made')->filter()->sortDesc();
 
         return view('landingpage.catalog', compact('products', 'colors', 'occasions', 'materials', 'years'));
+    }
+    public function show($id)
+    {
+        // Cari produk berdasarkan ID yang dipublish
+        $product = Product::where('id', $id)
+            ->where('is_published', true)
+            ->firstOrFail();
+
+        // Rekomendasi Produk Terkait (Berdasarkan Occasion atau Color yang sama)
+        $relatedProducts = Product::where('is_published', true)
+            ->where('id', '!=', $product->id)
+            ->where(function ($query) use ($product) {
+                $query->where('occasion', $product->occasion)
+                    ->orWhere('color', $product->color);
+            })
+            ->take(4)
+            ->get();
+
+        return view('landingpage.show', compact('product', 'relatedProducts'));
     }
 }

@@ -148,9 +148,11 @@
                             <td class="pe-4 py-4 text-end">
                                 <div class="d-flex justify-content-end align-items-center gap-2">
                                     {{-- Quick View Modal Trigger --}}
-                                    <button type="button" class="btn btn-light border btn-sm rounded-circle shadow-sm hover-up" data-bs-toggle="modal" data-bs-target="#previewModal{{ $p->id }}" title="Quick Preview">
+                                    <a href="{{ route('admin.mahasiswa-produk.review.show', $p->id) }}" 
+                                    class="btn btn-light border btn-sm rounded-circle shadow-sm hover-up" 
+                                    title="View Detail Project">
                                         <i class="bi bi-eye"></i>
-                                    </button>
+                                    </a>
 
                                     {{-- Approve Action --}}
                                     <form action="{{ route('admin.mahasiswa-produk.approve', $p->id) }}" method="POST">
@@ -171,128 +173,7 @@
                             </td>
                         </tr>
 
-                        {{-- Modal Quick Preview --}}
-                        <div class="modal fade" id="previewModal{{ $p->id }}" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered modal-xl">
-                                <div class="modal-content border-0 shadow-lg" style="border-radius: 24px;">
-                                    <div class="modal-header border-0 p-4 pb-0">
-                                        <h5 class="modal-title fw-bold">Detail Submission Karya</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    
-                                    <div class="modal-body p-4">
-                                        <div class="row g-4">
-                                            {{-- Kolom Kiri: Galeri Foto Karya --}}
-                                            <div class="col-lg-5">
-                                                {{-- Foto Utama --}}
-                                                <div class="rounded-4 bg-light shadow-sm mb-3 position-relative overflow-hidden" style="width: 100%; height: 320px;">
-                                                    @php
-                                                        $firstImg = is_array($p->images) && count($p->images) > 0 ? asset('storage/' . $p->images[0]) : (is_string($p->images) ? asset('storage/' . json_decode($p->images)[0] ?? $imagePath) : $imagePath);
-                                                    @endphp
-                                                    <img src="{{ $firstImg }}" alt="{{ $p->name }}" class="w-100 h-100" style="object-fit: cover;">
-                                                </div>
 
-                                                {{-- Gallery Thumbnails (Jika ada lebih dari 1 gambar) --}}
-                                                @php
-                                                    $galleryImages = is_string($p->images) ? json_decode($p->images, true) : (is_array($p->images) ? $p->images : []);
-                                                @endphp
-                                                @if(!empty($galleryImages) && count($galleryImages) > 1)
-                                                    <div class="row g-2">
-                                                        @foreach($galleryImages as $index => $img)
-                                                            <div class="col-4">
-                                                                <div class="rounded-3 bg-light border overflow-hidden" style="height: 80px;">
-                                                                    <img src="{{ asset('storage/' . $img) }}" class="w-100 h-100" style="object-fit: cover;" alt="Gallery {{ $index + 1 }}">
-                                                                </div>
-                                                            </div>
-                                                        @endforeach
-                                                    </div>
-                                                @endif
-                                            </div>
-
-                                            {{-- Kolom Kanan: Detail Informasi Karya --}}
-                                            <div class="col-lg-7">
-                                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                                    <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3 py-2 fw-semibold" style="font-size: 0.75rem;">
-                                                        STATUS: PENDING REVIEW
-                                                    </span>
-                                                    <span class="badge bg-{{ $p->is_published ? 'success' : 'secondary' }} rounded-pill px-3 py-2">
-                                                        {{ $p->is_published ? 'Catalog Published' : 'Draft / Unlisted' }}
-                                                    </span>
-                                                </div>
-
-                                                <h3 class="fw-bold mb-1">{{ $p->name }}</h3>
-                                                <p class="text-muted small mb-2">Oleh: <strong class="text-dark">{{ $p->author ?? ($p->user->name ?? '-') }}</strong></p>
-                                                
-                                                <h4 class="fw-bold text-success mb-3">Rp {{ number_format($p->price, 0, ',', '.') }} <span class="fs-6 text-muted fw-normal">/ week</span></h4>
-
-                                                {{-- Metadata Utama --}}
-                                                <div class="p-3 bg-light rounded-4 mb-3" style="font-size: 0.85rem;">
-                                                    <div class="row g-2">
-                                                        <div class="col-6"><strong>Pengaju (User):</strong> {{ $p->user->name ?? '-' }}</div>
-                                                        <div class="col-6"><strong>Stok:</strong> {{ $p->stock ?? 1 }} pcs</div>
-                                                        <div class="col-6"><strong>Tahun Pembuatan:</strong> {{ $p->year_made ?? '-' }}</div>
-                                                        <div class="col-6"><strong>Tanggal Pengajuan:</strong> {{ $p->created_at ? $p->created_at->format('d/m/Y H:i') : '-' }}</div>
-                                                        <div class="col-6"><strong>Warna:</strong> {{ $p->color ?? '-' }}</div>
-                                                        <div class="col-6"><strong>Acara / Occasion:</strong> {{ $p->occasion ?? '-' }}</div>
-                                                        <div class="col-12"><strong>Bahan / Materials:</strong> {{ $p->materials ?? '-' }}</div>
-                                                        <div class="col-12"><strong>Kelengkapan Karya:</strong> {{ $p->completeness ?? '-' }}</div>
-                                                    </div>
-                                                </div>
-
-                                                {{-- Ukuran (Measurement Details) --}}
-                                                <div class="mb-3">
-                                                    <h6 class="fw-bold small text-uppercase text-muted mb-2">Ukuran Detail (Inches):</h6>
-                                                    <div class="row g-2 text-center" style="font-size: 0.8rem;">
-                                                        <div class="col-3">
-                                                            <div class="p-2 border rounded-3 bg-white">
-                                                                <span class="d-block text-muted small">Bust</span>
-                                                                <strong>{{ $p->measure_bust ?? '-' }}</strong>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-3">
-                                                            <div class="p-2 border rounded-3 bg-white">
-                                                                <span class="d-block text-muted small">Waist</span>
-                                                                <strong>{{ $p->measure_waist ?? '-' }}</strong>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-3">
-                                                            <div class="p-2 border rounded-3 bg-white">
-                                                                <span class="d-block text-muted small">Hip</span>
-                                                                <strong>{{ $p->measure_hip ?? '-' }}</strong>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-3">
-                                                            <div class="p-2 border rounded-3 bg-white">
-                                                                <span class="d-block text-muted small">Length</span>
-                                                                <strong>{{ $p->measure_length ?? '-' }}</strong>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                {{-- Deskripsi --}}
-                                                <h6 class="fw-bold small text-uppercase text-muted mb-1">Deskripsi Karya:</h6>
-                                                <p class="text-secondary small mb-0" style="white-space: pre-line; max-height: 120px; overflow-y: auto;">
-                                                    {{ $p->description ?? 'Tidak ada deskripsi yang terlampir.' }}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="modal-footer border-0 p-4 pt-0 d-flex justify-content-end gap-2">
-                                        <form action="{{ route('admin.mahasiswa-produk.reject', $p->id) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" class="btn btn-outline-danger rounded-pill px-4" onclick="return confirm('Tolak produk ini?')">Tolak Karya</button>
-                                        </form>
-                                        <form action="{{ route('admin.mahasiswa-produk.approve', $p->id) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" class="btn btn-success rounded-pill px-4" onclick="return confirm('Setujui produk ini?')">Setujui & Publikasikan</button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {{-- End Modal --}}
 
                         @empty
                         <tr>

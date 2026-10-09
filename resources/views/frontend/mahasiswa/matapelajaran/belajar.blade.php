@@ -87,14 +87,15 @@
         font-weight: bold;
     }
     .quiz-card.answered {
-    opacity: 0.85;
+        opacity: 0.85;
     }
     .quiz-card.answered .option-item {
         cursor: default !important;
         pointer-events: none;
     }
     .bg-soft-success { background-color: rgba(25, 135, 84, 0.1); }
-      trix-editor, .trix-content {
+    
+    trix-editor, .trix-content {
         min-height: 450px !important;
         padding: 2rem !important;
         background-color: white !important;
@@ -105,7 +106,6 @@
         outline: none !important;
     }
 
-    /* 2. Heading & Text Styling */
     trix-editor h1, .trix-content h1 {
         font-size: 1.875rem !important;
         font-weight: 700 !important;
@@ -120,7 +120,6 @@
         clear: both;
     }
 
-    /* 3. List Styling */
     trix-editor ul, .trix-content ul { 
         list-style-type: disc !important; 
         margin-left: 1.5rem !important; 
@@ -138,9 +137,6 @@
         margin-bottom: 0.25rem !important; 
     }
 
-    /* 4. Image Grid Styling (Dynamic 1 or 2 Grid) */
-    
-    /* State Default: 1 Gambar (Full Width) */
     trix-editor figure.attachment, 
     .trix-content figure.attachment {
         display: block !important;
@@ -150,18 +146,15 @@
         transition: all 0.3s ease;
     }
 
-    /* State: Jika terdeteksi minimal ada 2 gambar (Grid 2 Kolom) */
-    /* Menggunakan nth-of-type(2) agar lebih akurat mendeteksi jumlah gambar */
     trix-editor:has(figure.attachment:nth-of-type(2)) figure.attachment,
     .trix-content:has(figure.attachment:nth-of-type(2)) figure.attachment {
         display: inline-block !important;
         vertical-align: top;
-        width: 49% !important; /* Lebar disesuaikan agar pas 2 kolom */
+        width: 49% !important;
         max-width: 49% !important;
         margin: 0 0.5% 15px 0.5% !important;
     }
 
-    /* Styling Gambar didalamnya */
     trix-editor figure.attachment img, 
     .trix-content figure.attachment img {
         width: 100% !important;
@@ -171,12 +164,10 @@
         object-fit: cover;
     }
 
-    /* Menghilangkan Metadata */
     trix-editor .attachment__metadata {
         display: none !important;
     }
 
-    /* Caption Styling */
     trix-editor figcaption, .trix-content figcaption {
         text-align: center !important;
         font-size: 0.85rem;
@@ -184,7 +175,6 @@
         margin-top: 5px;
     }
 
-    /* 5. Toolbar Styling */
     trix-toolbar { 
         border: 1px solid #e2e8f0 !important;
         border-bottom: none !important;
@@ -202,7 +192,6 @@
         color: #2563eb !important;
     }
 
-    /* 6. Responsif untuk HP */
     @media (max-width: 600px) {
         trix-editor figure.attachment,
         trix-editor:has(figure.attachment:nth-of-type(2)) figure.attachment {
@@ -265,7 +254,7 @@
                     </li>
                     @endif
                     
-                    @if($subMateri->quizzes->whereNotNull('pertanyaan_teks')->count() > 0)
+                    @if($subMateri->quizzes->count() > 0)
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" id="quiz-tab" data-bs-toggle="pill" data-bs-target="#content-quiz" type="button" role="tab">
                             <i class="bi bi-card-checklist me-2"></i>Kuis
@@ -315,75 +304,100 @@
                 <div class="tab-pane fade" id="content-quiz" role="tabpanel">
                     <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
                         <h4 class="fw-bold mb-4 text-center">Uji Pemahaman</h4>
-                        
-                        @foreach($subMateri->quizzes as $index => $quiz)
-                            <div class="quiz-card p-4 mb-4 border rounded-4" id="quiz-container-{{ $quiz->id }}">
-                                <p class="fw-bold fs-5 mb-4">{{ $index + 1 }}. {{ $quiz->pertanyaan_teks }}</p>
 
-                                {{-- Tampilkan gambar pertanyaan jika ada --}}
-                                @if($quiz->pertanyaan_gambar)
-                                    <img src="{{ asset('storage/' . $quiz->pertanyaan_gambar) }}" class="img-fluid rounded-3 mb-3" style="max-height: 300px;">
-                                @endif
+                        {{-- JIKA SISWA SUDAH PERNAH MENGERJAKAN --}}
+                        @if(isset($quizResult) && $quizResult)
+                            <div class="alert alert-info rounded-4 p-4 text-center mb-4 border-0 shadow-sm">
+                                <i class="bi bi-check-circle-fill fs-1 text-success d-block mb-2"></i>
+                                <h5 class="fw-bold mb-1">Anda Sudah Mengerjakan Kuis Ini</h5>
+                                <p class="text-muted mb-3">Nilai Anda telah tercatat dan kuis tidak dapat dikerjakan ulang.</p>
                                 
-                                <div class="options-list d-grid gap-3">
-                                    @foreach(['a', 'b', 'c', 'd'] as $letter)
-                                        {{-- Mengambil nama kolom sesuai di controller admin: jawaban_a_teks, dll --}}
-                                        @php 
-                                            $txtField = "jawaban_{$letter}_teks"; 
-                                            $imgField = "jawaban_{$letter}_gambar";
-                                        @endphp
-
-                                        @if($quiz->$txtField || $quiz->$imgField)
-                                            <div class="option-item d-flex align-items-center p-3 rounded-3" 
-                                                onclick="checkAnswer('{{ $quiz->id }}', '{{ $letter }}', '{{ $quiz->kunci_jawaban }}')">
-                                                
-                                                <div class="btn-check-custom me-3 d-flex align-items-center justify-content-center border rounded-circle">
-                                                    {{ strtoupper($letter) }}
-                                                </div>
-
-                                                <div>
-                                                    @if($quiz->$txtField)
-                                                        <span>{{ $quiz->$txtField }}</span>
-                                                    @endif
-
-                                                    @if($quiz->$imgField)
-                                                        <img src="{{ asset('storage/' . $quiz->$imgField) }}" class="d-block mt-2 rounded" style="max-height: 100px;">
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        @endif
-                                    @endforeach
-                                </div>
-
-                                {{-- Area Feedback --}}
-                                <div class="feedback-area mt-4 d-none" id="feedback-{{ $quiz->id }}">
-                                    <div class="p-3 rounded-3 d-flex align-items-center">
-                                        <i class="bi me-2 fs-4"></i>
-                                        <span class="message fw-bold"></span>
+                                <div class="d-inline-flex gap-4 bg-dark text-white p-3 px-4 rounded-4 shadow-sm align-items-center">
+                                    <div class="text-center pe-3 border-end border-secondary">
+                                        <small class="opacity-75 d-block">Nilai Akhir</small>
+                                        <span class="fs-2 fw-bold text-warning">{{ $quizResult->score }}</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <small class="opacity-75 d-block">Hasil Soal</small>
+                                        <span class="fw-bold text-success">{{ $quizResult->total_correct }} Benar</span> / 
+                                        <span class="fw-bold text-danger">{{ $quizResult->total_wrong }} Salah</span>
                                     </div>
                                 </div>
                             </div>
-                        @endforeach
+                        @else
+                            {{-- JIKA SISWA BELUM MENGERJAKAN --}}
+                            <form id="quizForm">
+                                @csrf
+                                @foreach($subMateri->quizzes as $index => $quiz)
+                                    <div class="quiz-card p-4 mb-4 border rounded-4" id="quiz-container-{{ $quiz->id }}">
+                                        <p class="fw-bold fs-5 mb-4">{{ $index + 1 }}. {{ $quiz->pertanyaan_teks }}</p>
+
+                                        @if($quiz->pertanyaan_gambar)
+                                            <img src="{{ asset('storage/' . $quiz->pertanyaan_gambar) }}" class="img-fluid rounded-3 mb-3" style="max-height: 300px;">
+                                        @endif
+                                        
+                                        <div class="options-list d-grid gap-3">
+                                            @foreach(['a', 'b', 'c', 'd'] as $letter)
+                                                @php 
+                                                    $txtField = "jawaban_{$letter}_teks"; 
+                                                    $imgField = "jawaban_{$letter}_gambar";
+                                                @endphp
+
+                                                @if($quiz->$txtField || $quiz->$imgField)
+                                                    <label class="option-item d-flex align-items-center p-3 rounded-3 border cursor-pointer" style="cursor: pointer;">
+                                                        <input type="radio" name="answers[{{ $quiz->id }}]" value="{{ $letter }}" class="d-none quiz-radio" required>
+                                                        
+                                                        <div class="btn-check-custom me-3 d-flex align-items-center justify-content-center border rounded-circle" style="width: 36px; height: 36px; min-width: 36px;">
+                                                            {{ strtoupper($letter) }}
+                                                        </div>
+
+                                                        <div>
+                                                            @if($quiz->$txtField)
+                                                                <span>{{ $quiz->$txtField }}</span>
+                                                            @endif
+
+                                                            @if($quiz->$imgField)
+                                                                <img src="{{ asset('storage/' . $quiz->$imgField) }}" class="d-block mt-2 rounded" style="max-height: 100px;">
+                                                            @endif
+                                                        </div>
+                                                    </label>
+                                                @endif
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endforeach
+
+                                <div class="text-center mt-4">
+                                    <button type="button" id="btn-submit-quiz" onclick="submitQuiz()" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold">
+                                        Kirim Jawaban
+                                    </button>
+                                </div>
+                            </form>
+
+                            {{-- Widget Skor (Muncul Otomatis Setelah Submit) --}}
+                            <div id="score-board" class="card border-0 bg-dark text-white rounded-4 p-4 mt-4 d-none shadow text-center">
+                                <h4 class="fw-bold text-warning mb-2">Kuis Selesai!</h4>
+                                <p class="text-white-50">Nilai Anda telah berhasil disimpan di sistem.</p>
+                                <div class="d-flex justify-content-center align-items-center gap-4 mt-3">
+                                    <div>
+                                        <p class="small mb-0 opacity-75">Nilai Anda</p>
+                                        <h2 class="fw-bold mb-0 text-warning" id="final-score">0</h2>
+                                    </div>
+                                    <div class="vr"></div>
+                                    <div>
+                                        <span class="badge bg-success rounded-pill px-3 py-2 d-block mb-1" id="correct-count">0 Benar</span>
+                                        <span class="badge bg-danger rounded-pill px-3 py-2 d-block" id="wrong-count">0 Salah</span>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 </div>
                 @endif
             </div>
-            {{-- Widget Skor --}}
-            <div id="score-board" class="card border-0 bg-dark text-white rounded-4 p-3 mb-4 d-none shadow">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="small mb-0 opacity-75">Nilai Anda</p>
-                        <h3 class="fw-bold mb-0 text-warning" id="final-score">0</h3>
-                    </div>
-                    <div class="text-end">
-                        <span class="badge bg-light text-dark rounded-pill px-3" id="correct-count">0 Benar</span>
-                        <span class="badge bg-danger rounded-pill px-3" id="wrong-count">0 Salah</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+        </div> {{-- PERBAIKAN: Penutup <div class="col-lg-8"> diletakkan di sini --}}
 
-        {{-- Sidebar --}}
+        {{-- Sidebar Kanan --}}
         <div class="col-lg-4">
             <div class="sidebar-learning">
                 <div class="card border-0 shadow-sm rounded-4 p-4">
@@ -479,6 +493,81 @@ function showFinalResult() {
     
     // Scroll otomatis ke atas agar user lihat nilainya
     window.scrollTo({ top: scoreBoard.offsetTop - 100, behavior: 'smooth' });
+}
+</script>
+<script>
+// Efek visual saat memilih opsi radio
+document.querySelectorAll('.quiz-radio').forEach(radio => {
+    radio.addEventListener('change', function() {
+        let container = this.closest('.options-list');
+        container.querySelectorAll('.option-item').forEach(el => {
+            el.classList.remove('bg-primary', 'text-white', 'border-primary');
+            let checkBadge = el.querySelector('.btn-check-custom');
+            if(checkBadge) {
+                checkBadge.classList.remove('bg-white', 'text-primary', 'border-white');
+            }
+        });
+
+        if (this.checked) {
+            let selectedItem = this.closest('.option-item');
+            selectedItem.classList.add('bg-primary', 'text-white', 'border-primary');
+            let checkBadge = selectedItem.querySelector('.btn-check-custom');
+            if(checkBadge) {
+                checkBadge.classList.add('bg-white', 'text-primary', 'border-white');
+            }
+        }
+    });
+});
+
+// Fungsi Kirim Kuis ke Server
+function submitQuiz() {
+    let form = document.getElementById('quizForm');
+    
+    // Cek kelengkapan input
+    let inputs = form.querySelectorAll('input[type="radio"]:checked');
+    let totalQuestions = document.querySelectorAll('.quiz-card').length;
+
+    if (inputs.length < totalQuestions) {
+        alert('Harap isi semua jawaban kuis terlebih dahulu!');
+        return;
+    }
+
+    let formData = new FormData(form);
+
+    fetch("{{ route('mahasiswa.matapelajaran.submitQuiz', ['materi_id' => $subMateri->ruang_materi_id, 'id' => $subMateri->id]) }}", {
+        method: "POST",
+        headers: {
+            "X-CSRF-TOKEN": "{{ csrf_token() }}",
+            "Accept": "application/json"
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update widget skor
+            document.getElementById('final-score').innerText = data.score;
+            document.getElementById('correct-count').innerText = data.total_correct + ' Benar';
+            document.getElementById('wrong-count').innerText = data.total_wrong + ' Salah';
+            
+            document.getElementById('score-board').classList.remove('d-none');
+            document.getElementById('btn-submit-quiz').classList.add('d-none');
+
+            // Nonaktifkan semua pilihan radio
+            document.querySelectorAll('.quiz-radio').forEach(input => input.disabled = true);
+
+            // Reload otomatis setelah 2.5 detik untuk mengunci kuis
+            setTimeout(() => {
+                location.reload();
+            }, 2500);
+        } else {
+            alert(data.message || 'Terjadi kesalahan saat menyimpan jawaban.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Gagal mengirim kuis. Silakan coba lagi.');
+    });
 }
 </script>
 @endsection

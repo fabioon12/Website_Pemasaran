@@ -10,6 +10,7 @@ use App\Models\RuangMateri;
 use App\Models\SubMateri;
 use App\Models\Quiz;
 use Illuminate\Support\Facades\DB;
+use App\Models\QuizResult;
 
 class SubmateriController extends Controller
 {
@@ -142,7 +143,7 @@ public function index($materi_id)
         // 3. Update Kuis
         // Hapus kuis lama untuk menghindari duplikasi saat pengeditan dinamis
         if ($request->has('q_text')) {
-            // Opsional: Hapus file gambar kuis lama di sini jika ingin hemat storage
+            // Hapus kuis lama sebelum menyimpan yang baru
             $subMateri->quizzes()->delete(); 
 
             foreach ($request->q_text as $index => $text) {
@@ -150,15 +151,14 @@ public function index($materi_id)
                 $quiz->sub_materi_id = $subMateri->id;
                 $quiz->pertanyaan_teks = $text;
 
-                // Gambar Pertanyaan
+                // 1. Gambar Pertanyaan
                 if (isset($request->file('q_img')[$index])) {
                     $quiz->pertanyaan_gambar = $request->file('q_img')[$index]->store('quiz/questions', 'public');
                 } elseif ($request->has('old_q_img') && isset($request->old_q_img[$index])) {
-                    // Jika tidak upload baru, gunakan path gambar lama (disimpan di input hidden)
                     $quiz->pertanyaan_gambar = $request->old_q_img[$index];
                 }
 
-                // Opsi Jawaban
+                // 2. Opsi Jawaban (A, B, C, D)
                 foreach (['a', 'b', 'c', 'd'] as $opt) {
                     $txtField = "q_opt_{$opt}";
                     $imgField = "q_opt_img_{$opt}";
@@ -172,6 +172,12 @@ public function index($materi_id)
                         $quiz->{"jawaban_{$opt}_gambar"} = $request->$oldImgField[$index];
                     }
                 }
+
+                // 3. Kunci Jawaban (Pilihan Benar)
+                if ($request->has('q_correct_ans') && isset($request->q_correct_ans[$index])) {
+                    $quiz->kunci_jawaban = $request->q_correct_ans[$index];
+                }
+
                 $quiz->save();
             }
         }
@@ -208,5 +214,11 @@ public function index($materi_id)
         }
 
         return response()->json(['error' => 'Upload failed'], 400);
+    }
+    public function quizResults($materi_id, $id)
+    {
+        $subMateri = SubMateri::with(['quizzes', 'quizResults.user'])->findOrFail($id);
+
+        return view('frontend.admin.submateri.show_nilai', compact('subMateri', 'materi_id'));
     }
 }
